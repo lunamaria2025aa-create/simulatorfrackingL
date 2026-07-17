@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador interactivo de fracking | Tecnología 11°</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Proyecto escolar · Tecnología grado 11</p>
+      <h1>Simulador interactivo del proceso de fracking</h1>
+      <p class="lead">
+        Explora cómo se perfora un pozo, se fractura la roca y se extrae gas o petróleo no convencional.
+        Modifica variables técnicas y observa efectos ambientales simulados.
+      </p>
+    </div>
+
+    <div class="hero-card" aria-label="Resumen del simulador">
+      <span class="status-dot"></span>
+      <strong>Modo educativo</strong>
+      <small>Modelo simplificado, no predice casos reales.</small>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel simulator-card">
+      <div class="sim-header">
+        <div>
+          <h2>Vista subterránea</h2>
+          <p id="stageDescription">
+            Presiona iniciar para comenzar la secuencia paso a paso.
+          </p>
+        </div>
+        <div class="stage-badge" id="stageBadge">Etapa 0 / 6</div>
+      </div>
+
+      <div class="scene" id="scene" aria-live="polite">
+        <div class="sky"></div>
+
+        <div class="ground-surface">
+          <div class="truck">🚚</div>
+          <div class="derrick">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="wellhead"></div>
+        </div>
+
+        <div class="earth">
+          <div class="layer layer-soil"><span>Suelo</span></div>
+          <div class="layer layer-aquifer"><span>Acuífero</span></div>
+          <div class="layer layer-rock"><span>Roca impermeable</span></div>
+          <div class="layer layer-shale"><span>Lutita / shale</span></div>
+
+          <div class="aquifer-water"></div>
+
+          <div class="well vertical" id="verticalWell"></div>
+          <div class="well horizontal" id="horizontalWell"></div>
+          <div class="cement" id="cementSeal"></div>
+
+          <div class="fluid-column" id="fluidColumn"></div>
+          <div class="fluid-horizontal" id="fluidHorizontal"></div>
+
+          <div class="fracture f1"></div>
+          <div class="fracture f2"></div>
+          <div class="fracture f3"></div>
+          <div class="fracture f4"></div>
+          <div class="fracture f5"></div>
+
+          <div class="gas g1"></div>
+          <div class="gas g2"></div>
+          <div class="gas g3"></div>
+          <div class="gas g4"></div>
+
+          <div class="risk-plume" id="riskPlume"></div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button id="startBtn" class="primary">▶ Iniciar</button>
+        <button id="pauseBtn">⏸ Pausar</button>
+        <button id="nextBtn">Siguiente etapa</button>
+        <button id="resetBtn">Reiniciar</button>
+      </div>
+    </section>
+
+    <aside class="panel controls-card">
+      <h2>Variables del proceso</h2>
+      <p class="muted">
+        Ajusta los valores y compara producción vs. riesgo. Los indicadores son aproximaciones
+        para aprender relaciones causa-efecto.
+      </p>
+
+      <label class="slider-group">
+        <span>Presión de inyección <b id="pressureValue">70</b>%</span>
+        <input type="range" id="pressure" min="20" max="100" value="70" />
+      </label>
+
+      <label class="slider-group">
+        <span>Agua usada <b id="waterValue">60</b>%</span>
+        <input type="range" id="water" min="10" max="100" value="60" />
+      </label>
+
+      <label class="slider-group">
+        <span>Arena / apuntalante <b id="sandValue">55</b>%</span>
+        <input type="range" id="sand" min="0" max="100" value="55" />
+      </label>
+
+      <label class="slider-group">
+        <span>Aditivos químicos <b id="chemValue">35</b>%</span>
+        <input type="range" id="chem" min="0" max="100" value="35" />
+      </label>
+
+      <div class="metrics">
+        <article>
+          <span>Producción estimada</span>
+          <strong id="productionMetric">72%</strong>
+          <div class="meter"><i id="productionBar"></i></div>
+        </article>
+
+        <article>
+          <span>Riesgo hídrico</span>
+          <strong id="waterRiskMetric">48%</strong>
+          <div class="meter warning"><i id="waterRiskBar"></i></div>
+        </article>
+
+        <article>
+          <span>Sismicidad inducida</span>
+          <strong id="seismicMetric">42%</strong>
+          <div class="meter danger"><i id="seismicBar"></i></div>
+        </article>
+      </div>
+    </aside>
+
+    <section class="panel info-card">
+      <h2>Etapas del proceso</h2>
+
+      <ol class="timeline" id="timeline">
+        <li data-stage="1">
+          <b>1. Preparación</b>
+          <span>Se instala la plataforma, tanques y controles de seguridad.</span>
+        </li>
+
+        <li data-stage="2">
+          <b>2. Perforación vertical</b>
+          <span>El pozo atraviesa capas geológicas hasta la formación objetivo.</span>
+        </li>
+
+        <li data-stage="3">
+          <b>3. Cementación</b>
+          <span>Tuberías y cemento aíslan el pozo del acuífero.</span>
+        </li>
+
+        <li data-stage="4">
+          <b>4. Perforación horizontal</b>
+          <span>El pozo gira para seguir la capa de lutita rica en hidrocarburos.</span>
+        </li>
+
+        <li data-stage="5">
+          <b>5. Fracturación hidráulica</b>
+          <span>Agua, arena y aditivos se inyectan a presión para abrir microfracturas.</span>
+        </li>
+
+        <li data-stage="6">
+          <b>6. Flujo y producción</b>
+          <span>El gas o petróleo regresa junto con agua de retorno para tratamiento.</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="panel reflection-card">
+      <h2>Preguntas para analizar</h2>
+
+      <div class="question-grid">
+        <button
+          class="question"
+          data-answer="La arena mantiene abiertas las fracturas para que el gas pueda fluir hacia el pozo.">
+          ¿Para qué sirve la arena?
+        </button>
+
+        <button
+          class="question"
+          data-answer="Una mala cementación puede permitir migración de fluidos hacia capas de agua subterránea.">
+          ¿Por qué es clave la cementación?
+        </button>
+
+        <button
+          class="question"
+          data-answer="Más presión puede aumentar producción, pero también elevar riesgo de fracturas no deseadas y sismicidad.">
+          ¿Qué pasa si sube la presión?
+        </button>
+      </div>
+
+      <p id="answerBox" class="answer-box">
+        Haz clic en una pregunta para ver una explicación.
+      </p>
+
+      <div class="notice">
+        <strong>Debate ético:</strong>
+        El fracking puede aportar energía y empleo, pero requiere gestionar consumo de agua,
+        emisiones, residuos, seguridad industrial y participación comunitaria.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Creado con HTML, CSS y JavaScript. Simulación conceptual para aula:
+      verifica siempre con fuentes científicas y normas locales.
+    </p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
